@@ -1,0 +1,130 @@
+diff --git a/miniworld/denoiser.py b/miniworld/denoiser.py
+index 3817cb6..d89cdbc 100644
+--- a/miniworld/denoiser.py
++++ b/miniworld/denoiser.py
+@@ -605,6 +605,7 @@ class DiffusionForcingDenoiser(Denoiser):
+         stream_decoder=None,
+         collect_stream_timing: bool = False,
+         noise: Optional[torch.Tensor] = None,
++        darc=None,
+         **kwargs,
+     ):
+         """Streaming AR-diffusion with KV cache (position-bounded, renumbered from 0).
+@@ -655,6 +656,10 @@ class DiffusionForcingDenoiser(Denoiser):
+             noise: optional ``(B, C, >=total_len, H, W)`` initial noise; pass a
+                 fixed tensor to make repeated rollouts comparable. Sampled from
+                 the global RNG when omitted.
++            darc: optional ``darc.integrations.window.WindowDarc``. When set,
++                DARC decides at every outer step whether the in-flight window
++                calls the model or reuses DARC's prediction of its guided
++                velocity. ``None`` (default) leaves sampling unchanged.
+         """
+         del kwargs
+         device = latents.device
+@@ -977,6 +982,68 @@ class DiffusionForcingDenoiser(Denoiser):
+                         :, :, win_sf:win_sf + ctx_in_inflight
+                     ]
+ 
++                update_mask_row = chunk_update_mask[step, win_sc:win_ec]
++                if darc is not None:
++                    # DARC (opt-in, see the ``darc`` argument): one decision per outer step for the in-flight
++                    # window. DARC either asks for the guided window velocity or returns its own prediction of
++                    # it, and the update is the same as on the default path below.
++                    def _guided_velocity(_z=inflight_z, _t=t_frame, _c=inflight_cond,
++                                         _slices=inflight_chunk_slices, _offset=cache_frames):
++                        v_cond = net.forward_with_cache(
++                            _z, _t, _c, past_kv_list=cache_cond,
++                            current_position_offset=_offset,
++                            return_kv=False, chunk_size=chunk_size,
++                        )[0]
++                        if not use_cfg:
++                            return v_cond
++                        _uncond, _drop = self._make_uncond(_c)
++                        v_uncond = net.forward_with_cache(
++                            _z, _t, _uncond, past_kv_list=cache_uncond,
++                            current_position_offset=_offset,
++                            return_kv=False, chunk_size=chunk_size, cond_drop=_drop,
++                        )[0]
++                        v_guided = v_cond.clone()
++                        for _sl in _slices:
++                            scale = self._get_df_action_guidance_scale(_t[:, _sl].mean(dim=1)).view(-1, 1, 1, 1, 1)
++                            v_guided[:, :, _sl] = v_uncond[:, :, _sl] + scale * (v_cond[:, :, _sl] - v_uncond[:, :, _sl])
++                        return v_guided
++
++                    # A chunk's first and final denoising steps, and the first and last outer step, always
++                    # call the model.
++                    forced = None
++                    if step == 0:
++                        forced = "global_first_step"
++                    elif step == num_outer_steps - 1:
++                        forced = "global_last_step"
++                    elif bool((update_mask_row & (t_chunks >= 1.0 - 1.0e-6)).any()):
++                        forced = "chunk_first_step"
++                    elif bool((update_mask_row & (t_next_chunks <= 0.0)).any()):
++                        forced = "chunk_final_step"
++                    step_sizes = (t_next_chunks - t_chunks).abs()[update_mask_row]
++                    v_window = darc.step(
++                        step=step, num_steps=num_outer_steps, window=(win_sf, win_ef), state=inflight_z,
++                        velocity_fn=_guided_velocity,
++                        step_size=float(step_sizes.float().mean().item()) if step_sizes.numel() else 0.0,
++                        forced=forced, noise_levels=t_frame,
++                    )
++                    for lci in range(n_inflight):
++                        if not bool(update_mask_row[lci]):
++                            continue
++                        sl = inflight_chunk_slices[lci]
++                        gsl = slice(
++                            (win_sc + lci) * chunk_size,
++                            min((win_sc + lci + 1) * chunk_size, total_len),
++                        )
++                        gl = gsl.stop - gsl.start
++                        dt = (t_next_frame[:, sl] - t_frame[:, sl]).view(b, 1, -1, 1, 1)[:, :, :gl]
++                        z_global[:, :, gsl] = (
++                            z_global[:, :, gsl] - dt * v_window[:, :, sl][:, :, :gl]
++                        )
++                    if ctx_len > 0:
++                        z_global[:, :, :ctx_len] = latents[:, :, :ctx_len]
++                    _decode_finished_chunks(step)
++                    continue
++
+                 v_cond_pred, _ = net.forward_with_cache(
+                     inflight_z, t_frame, inflight_cond,
+                     past_kv_list=cache_cond,
+@@ -994,7 +1061,6 @@ class DiffusionForcingDenoiser(Denoiser):
+                 else:
+                     v_uncond_pred = None
+ 
+-                update_mask_row = chunk_update_mask[step, win_sc:win_ec]
+                 for lci in range(n_inflight):
+                     if not bool(update_mask_row[lci]):
+                         continue
+diff --git a/miniworld/sample.py b/miniworld/sample.py
+index 0e920c0..cea4ce0 100644
+--- a/miniworld/sample.py
++++ b/miniworld/sample.py
+@@ -108,10 +108,23 @@ def build_denoiser(args: argparse.Namespace):
+ def read_checkpoint(path: str) -> Tuple[Dict[str, torch.Tensor], Dict[str, object]]:
+     """Read EMA weights and metadata without touching the model."""
+     ckpt = torch.load(path, map_location="cpu")
++    if not isinstance(ckpt, dict):
++        raise ValueError(f"Checkpoint is not a dictionary: {path}")
+     weights = ckpt.get("ema_model", ckpt.get("model"))
++    meta = ckpt.get("meta", {})
++    # Released Hugging Face inference checkpoints are bare state dictionaries,
++    # while checkpoints saved by train.py wrap weights under ema_model/model.
++    if weights is None and ckpt and all(
++        isinstance(key, str) and isinstance(value, torch.Tensor)
++        for key, value in ckpt.items()
++    ):
++        weights = ckpt
++        meta = {}
+     if weights is None:
+-        raise ValueError(f"Checkpoint has neither ema_model nor model: {path}")
+-    return weights, ckpt.get("meta", {})
++        raise ValueError(
++            f"Checkpoint has neither ema_model/model wrapper nor a plain tensor state dict: {path}"
++        )
++    return weights, meta
+ 
+ 
+ def resolve_latent_frames(weights: Dict[str, torch.Tensor], meta: Dict[str, object], args: argparse.Namespace) -> int:

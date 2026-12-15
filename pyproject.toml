@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "darc"
+dynamic = ["version"]
+description = "DARC: training-free acceleration of video world models by defect-adaptive reanchoring"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Umair Nawaz" },
+    { name = "Ufaq Khan" },
+    { name = "Abdelrahman M Shaker" },
+    { name = "Muhammad Haris Khan" },
+    { name = "Salman Khan" },
+    { name = "Fahad Shahbaz Khan" },
+]
+keywords = ["world models", "video generation", "diffusion", "flow matching", "caching", "inference acceleration"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = ["torch>=2.1"]
+
+[project.urls]
+Homepage = "https://umair1221.github.io/DARC-page/"
+Repository = "https://github.com/umair1221/DARC"
+Paper = "https://openreview.net/pdf?id=7lPelnWkM5"
+
+[project.optional-dependencies]
+eval = ["numpy", "lpips", "scikit-image", "imageio[pyav]"]
+test = ["pytest"]
+dev = ["pytest", "ruff"]
+
+[tool.setuptools.dynamic]
+version = { attr = "darc.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["darc*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["darc"]

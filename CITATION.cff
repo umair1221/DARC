@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+title: "DARC: Defect-Adaptive Reanchoring for Video World Models"
+message: "If you use this software, please cite the paper below."
+type: software
+license: Apache-2.0
+repository-code: "https://github.com/umair1221/DARC"
+url: "https://umair1221.github.io/DARC-page/"
+authors:
+  - family-names: Nawaz
+    given-names: Umair
+  - family-names: Khan
+    given-names: Ufaq
+  - family-names: Shaker
+    given-names: Abdelrahman M
+  - family-names: Khan
+    given-names: Muhammad Haris
+  - family-names: Khan
+    given-names: Salman
+  - family-names: Khan
+    given-names: Fahad Shahbaz
+preferred-citation:
+  type: unpublished
+  title: "Accelerating Video World Models at the Edge via Defect-Adaptive Reanchoring"
+  year: 2026
+  url: "https://openreview.net/pdf?id=7lPelnWkM5"
+  authors:
+    - family-names: Nawaz
+      given-names: Umair
+    - family-names: Khan
+      given-names: Ufaq
+    - family-names: Shaker
+      given-names: Abdelrahman M
+    - family-names: Khan
+      given-names: Muhammad Haris
+    - family-names: Khan
+      given-names: Salman
+    - family-names: Khan
+      given-names: Fahad Shahbaz
