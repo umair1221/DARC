@@ -20,3 +20,4 @@ results/
 *.mp4
 *.npy
 !assets/teaser.mp4
+!assets/demo_sana_wm.mp4
