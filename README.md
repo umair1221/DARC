@@ -85,6 +85,7 @@ DARC/
 │   ├── MiniWorld/
 │   └── Astra/
 ├── Evaluation/                  # paired fidelity scorer and benchmark sample lists
+├── demo/                        # one-sample SANA-WM test, with and without DARC
 ├── assets/                      # teaser video and its preview
 └── tests/                       # CPU tests (no model weights needed)
 ```
@@ -106,6 +107,33 @@ in the matching `Models/` folder gives the commit and the commands.
 ---
 
 ## 🚀 Quick start
+
+### Try it on one sample
+
+The quickest test generates one short SANA-WM clip with DARC and once more without it. It uses the demo image, prompt
+and camera path that ship with SANA-WM, so no dataset is needed, and makes an 81-frame clip (5 s at 16 fps, the length
+of our VBench-I2V runs). Set up SANA-WM as described in [`Models/SANA-WM`](Models/SANA-WM/README.md), then run from
+the Sana root
+
+```bash
+python /path/to/DARC/demo/sana_wm_one_sample.py               # with DARC
+python /path/to/DARC/demo/sana_wm_one_sample.py --no_darc     # without DARC
+```
+
+Each run writes `outputs/darc_demo/<darc|full>/output_generated.mp4` and prints how long the 60 Stage-1 steps took,
+which is the part DARC accelerates. The refiner and the decoder run unchanged in both. The DARC run also prints its
+model calls and its schedule (`E` for a model call, `T` for a predicted output), and the second run prints the
+speed-up against the first. To see how close the two videos are, score one against the other (this needs the `eval`
+extra).
+
+```bash
+python /path/to/DARC/Evaluation/paired_metrics.py --reference outputs/darc_demo/full --method outputs/darc_demo/darc \
+    --skip_frames 1
+```
+
+On one H200, DARC made 13 of the 60 Stage-1 calls and Stage-1 took 10.5 s against 38.5 s for the full model, 3.7×
+faster. The two videos matched at PSNR 38.9 dB, SSIM 0.967 and LPIPS 0.018. `--darc_eps` sets the budget (default 0.1,
+larger means fewer model calls) and `--num_frames` the clip length.
 
 ### Use DARC in any sampling loop
 
