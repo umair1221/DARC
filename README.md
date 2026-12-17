@@ -1,6 +1,7 @@
 <h1 align="center">DARC: Accelerating Video World Models at the Edge via Defect-Adaptive Reanchoring</h1>
 
 <p align="center">
+  <a href="https://openreview.net/forum?id=7lPelnWkM5"><img src="https://img.shields.io/badge/ICLR-2027-0F766E.svg" alt="Accepted at ICLR 2027"></a>
   <a href="https://openreview.net/pdf?id=7lPelnWkM5"><img src="https://img.shields.io/badge/Paper-OpenReview-8C1B13.svg" alt="Paper on OpenReview"></a>
   <a href="https://umair1221.github.io/DARC-page/"><img src="https://img.shields.io/badge/Project-Page-126B74.svg" alt="Project page"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-green.svg" alt="License"></a>
@@ -15,6 +16,11 @@
   </b>
   <br>
   <sup>1</sup>Mohamed bin Zayed University of Artificial Intelligence &nbsp;&nbsp; <sup>2</sup>Linköping University
+  <br><br>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/iclr2027_dark.svg">
+    <img src="assets/iclr2027_light.svg" width="338" alt="Accepted at ICLR 2027">
+  </picture>
 </p>
 
 <p align="center">
@@ -291,10 +297,12 @@ DARC runs on top of these open world models, and we thank their authors.
 ## 📝 Citation
 
 ```bibtex
-@misc{nawaz2026darc,
-  title  = {Accelerating Video World Models at the Edge via Defect-Adaptive Reanchoring},
-  author = {Nawaz, Umair and Khan, Ufaq and Shaker, Abdelrahman M and Khan, Muhammad Haris and Khan, Salman and Khan, Fahad Shahbaz},
-  year   = {2026}
+@inproceedings{nawaz2027darc,
+  title     = {Accelerating Video World Models at the Edge via Defect-Adaptive Reanchoring},
+  author    = {Nawaz, Umair and Khan, Ufaq and Shaker, Abdelrahman M and Khan, Muhammad Haris and Khan, Salman and Khan, Fahad Shahbaz},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027},
+  url       = {https://openreview.net/forum?id=7lPelnWkM5}
 }
 ```
 

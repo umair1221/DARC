@@ -19,10 +19,11 @@ authors:
   - family-names: Khan
     given-names: Fahad Shahbaz
 preferred-citation:
-  type: unpublished
+  type: conference-paper
   title: "Accelerating Video World Models at the Edge via Defect-Adaptive Reanchoring"
-  year: 2026
-  url: "https://openreview.net/pdf?id=7lPelnWkM5"
+  collection-title: "International Conference on Learning Representations (ICLR)"
+  year: 2027
+  url: "https://openreview.net/forum?id=7lPelnWkM5"
   authors:
     - family-names: Nawaz
       given-names: Umair
