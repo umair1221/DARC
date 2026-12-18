@@ -3,6 +3,7 @@
 <p align="center">
   <a href="https://openreview.net/forum?id=7lPelnWkM5"><img src="https://img.shields.io/badge/ICLR-2027-0F766E.svg" alt="Accepted at ICLR 2027"></a>
   <a href="https://openreview.net/pdf?id=7lPelnWkM5"><img src="https://img.shields.io/badge/Paper-OpenReview-8C1B13.svg" alt="Paper on OpenReview"></a>
+  <a href="https://arxiv.org/abs/2612.29444"><img src="https://img.shields.io/badge/arXiv-2612.29444-B31B1B.svg" alt="arXiv 2612.29444"></a>
   <a href="https://umair1221.github.io/DARC-page/"><img src="https://img.shields.io/badge/Project-Page-126B74.svg" alt="Project page"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-green.svg" alt="License"></a>
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB.svg?logo=python&logoColor=white" alt="Python 3.10+">
