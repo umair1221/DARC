@@ -12,7 +12,7 @@
 
 <p align="center">
   <b>
-    Umair Nawaz<sup>1</sup>, Ufaq Khan<sup>1</sup>, Abdelrahman M Shaker<sup>1</sup>, Muhammad Haris Khan<sup>1</sup>,
+    Umair Nawaz<sup>1</sup>, Ufaq Khan<sup>1</sup>, Abdelrahman M Shaker<sup>1</sup>, Muhammad Haris Khan<sup>1</sup>,<br>
     Salman Khan<sup>1</sup>, Fahad Shahbaz Khan<sup>1,2</sup>
   </b>
   <br>
